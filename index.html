@@ -231,4 +231,39 @@ function render(){
 
 function resetCopy(){
   clearTimeout(timer);
-  $("copy").tex
+  $("copy").textContent = "📋 台本をコピー";
+}
+
+async function copyScript(){
+  const text = "【冒頭フック案】\n" + current.hooks.map((h, i) => `${i + 1}. ${h}`).join("\n") +
+    "\n\n【台本：" + current.name + "】\n" + parts().map(([a, b]) => `■${a}\n${b}`).join("\n\n") +
+    "\n\n" + current.tags;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }
+  catch(e){
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.readOnly = true;
+    area.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, text.length);
+    ok = document.execCommand("copy");
+    area.remove();
+  }
+  resetCopy();
+  $("copy").textContent = ok ? "✅ コピーしました！" : "コピーできませんでした";
+  timer = setTimeout(resetCopy, 2000);
+}
+
+function run(){
+  if(generate()) $("result").scrollIntoView({behavior:"smooth"});
+}
+$("generate").onclick = run;
+$("again").onclick = run;
+$("copy").onclick = copyScript;
+// 条件を変えたら古い台本を隠す
+["genre","keyword","target"].forEach(id => $(id).addEventListener("input", () => $("result").classList.add("hidden")));
+</script>
+</body>
+</html>
